@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal — UIwallpapers</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2309090b'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='none' stroke='%23fafafa' stroke-width='2'/%3E%3Ccircle cx='12.5' cy='12.5' r='1.7' fill='%23fafafa'/%3E%3Cpath d='M7.5 21l4.8-4.8 3.2 3.2 3-3 6 6' fill='none' stroke='%23fafafa' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- ============================================
+       ADMIN LOGIN GATE
+  ============================================= -->
+  <div class="login-screen" id="adminLoginScreen">
+    <header class="login-topbar">
+      <a href="index.html" class="brand" aria-label="Back to UIwallpapers">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" />
+            <path d="M21 15l-4.5-4.5a1.2 1.2 0 0 0-1.7 0L7 18.3" />
+          </svg>
+        </span>
+        <span class="brand-name">UIwallpapers</span>
+      </a>
+
+      <div class="topbar-right">
+        <a href="index.html" class="btn btn-ghost btn-sm">Gallery</a>
+        <button type="button" class="icon-btn" id="loginThemeToggle" title="Toggle theme" aria-label="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="login-center">
+      <section class="login-box" id="adminLoginBox">
+        <span class="tag-mono">Admin Portal</span>
+        <h1>Sign in to manage UIwallpapers</h1>
+        <p class="sub">Configure the Pexels API key, fetch multiple wallpapers, and manage the gallery catalog.</p>
+
+        <div class="alert alert-err hidden" id="loginError" role="alert"></div>
+
+        <form id="adminLoginForm" novalidate autocomplete="off">
+          <div class="field">
+            <label for="adminUser">Admin name</label>
+            <input type="text" id="adminUser" name="username" placeholder="Enter admin name" autocomplete="username" required />
+          </div>
+
+          <div class="field">
+            <label for="adminPass">Password</label>
+            <div class="input-pw-wrap">
+              <input type="password" id="adminPass" name="password" placeholder="Enter password" autocomplete="current-password" required />
+              <button type="button" class="pw-toggle" id="toggleAdminPw" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="adminRemember" />
+            <span>Keep admin session active on this device</span>
+          </label>
+
+          <button type="submit" class="btn btn-primary btn-full" id="adminLoginBtn">Sign in</button>
+        </form>
+
+        <div class="admin-auth-divider hidden" id="adminGoogleWrap">
+          <span>or</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-full hidden" id="adminGoogleBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path fill="currentColor" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.7-5.5 3.7-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.1 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <p class="login-note">Client-side local admin console. Settings apply to this browser's gallery.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================================
+       AUTHENTICATED ADMIN DASHBOARD
+  ============================================= -->
+  <div class="admin-shell hidden" id="adminShell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a href="index.html" class="brand" aria-label="UIwallpapers Gallery">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" />
+              <path d="M21 15l-4.5-4.5a1.2 1.2 0 0 0-1.7 0L7 18.3" />
+            </svg>
+          </span>
+          <span class="brand-meta">
+            <span class="brand-name">UIwallpapers</span>
+            <span class="brand-sub">Admin</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Admin sections">
+        <button type="button" class="nav-item active" data-tab="overview">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="api">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>API Keys</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="fetch">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          <span>Multi Fetch</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="library">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 15-4.5-4.5L7 19"/></svg>
+          <span>Custom Library</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="moderation">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+          <span>Users &amp; Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-user-pill">
+          <span class="avatar-xs" id="adminAvatar">D</span>
+          <div>
+            <strong id="adminDisplayName">daksh</strong>
+            <small>Administrator</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-full" id="adminSignOutBtn">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="main-topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle">Overview</h1>
+          <span class="status-badge" id="globalApiBadge">
+            <span class="dot"></span>
+            <span id="globalApiBadgeText">Curated local</span>
+          </span>
+        </div>
+
+        <div class="topbar-right">
+          <a href="index.html" class="btn btn-tonal btn-sm">Open gallery ↗</a>
+          <button type="button" class="icon-btn" id="dashThemeToggle" title="Toggle theme" aria-label="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Tabs -->
+      <div class="mobile-tabs" role="tablist">
+        <button type="button" class="m-tab active" data-tab="overview">Overview</button>
+        <button type="button" class="m-tab" data-tab="api">API Keys</button>
+        <button type="button" class="m-tab" data-tab="fetch">Fetch</button>
+        <button type="button" class="m-tab" data-tab="library">Library</button>
+        <button type="button" class="m-tab" data-tab="moderation">Reports</button>
+      </div>
+
+      <main class="content">
+        <!-- TAB: OVERVIEW -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <small>Active Source</small>
+              <strong id="statSource">Curated</strong>
+              <span id="statSourceSub">Using built-in catalog</span>
+            </div>
+            <div class="stat-card">
+              <small>Built-in Catalog</small>
+              <strong id="statBuiltin">1293</strong>
+              <span>Verified high-res items</span>
+            </div>
+            <div class="stat-card">
+              <small>Custom / Fetched</small>
+              <strong id="statCustom">0</strong>
+              <span>Saved into gallery</span>
+            </div>
+            <div class="stat-card">
+              <small>Total Downloads</small>
+              <strong id="statTotalDownloads">0</strong>
+              <span>Across all wallpapers</span>
+            </div>
+            <div class="stat-card">
+              <small>Registered Users</small>
+              <strong id="statTotalUsers">0</strong>
+              <span>Firebase Auth accounts</span>
+            </div>
+            <div class="stat-card">
+              <small>Open Reports</small>
+              <strong id="statOpenReports">0</strong>
+              <span>Pending moderation</span>
+            </div>
+            <div class="stat-card">
+              <small>Wallpapers / Load</small>
+              <strong id="statPerPage">40</strong>
+              <span id="statRateSub">API batch size</span>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Most Downloaded Wallpapers</h2>
+                <p>Live aggregated download counts from Cloud Firestore.</p>
+              </div>
+            </div>
+            <div id="topDownloadsList" class="admin-list-table">
+              <p class="empty-msg">No download stats recorded yet.</p>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Gallery Loading Settings</h2>
+                <p>Control how many wallpapers load per page when the live Pexels API is active.</p>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="field inline-field">
+                <label for="settingPerPage">Wallpapers per request</label>
+                <select id="settingPerPage">
+                  <option value="24">24 wallpapers</option>
+                  <option value="40">40 wallpapers</option>
+                  <option value="60">60 wallpapers</option>
+                  <option value="80">80 wallpapers (max)</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save settings</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Quick Actions</h2>
+                <p>The Pexels name and API key settings are kept strictly inside this admin portal.</p>
+              </div>
+            </div>
+            <div class="quick-actions">
+              <button type="button" class="btn btn-primary" data-goto="api">Configure API Keys</button>
+              <button type="button" class="btn btn-tonal" data-goto="fetch">Fetch Multiple Wallpapers</button>
+              <button type="button" class="btn btn-outline" data-goto="library">Manage Custom Library</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: PEXELS API -->
+        <section class="tab-panel" id="tab-api">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Pexels API Configuration</h2>
+                <p>Connect your Pexels API key to unlock unlimited live desktop and mobile wallpapers in the public gallery without showing the Pexels brand to users.</p>
+              </div>
+              <span class="status-badge" id="apiPanelBadge">
+                <span class="dot"></span>
+                <span id="apiPanelBadgeText">Not connected</span>
+              </span>
+            </div>
+
+            <div class="info-strip">
+              <div>
+                <strong>Need a free API key?</strong>
+                <p>Create a key at <a href="https://www.pexels.com/api/" target="_blank" rel="noopener noreferrer">pexels.com/api ↗</a>, paste it below, and click <strong>Test &amp; Save</strong>. It stays in this browser's local storage.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pexelsKeyInput">Pexels Authorization Key</label>
+              <div class="input-pw-wrap">
+                <input type="password" id="pexelsKeyInput" placeholder="Paste your Pexels API key" autocomplete="off" spellcheck="false" />
+                <button type="button" class="pw-toggle" id="togglePexelsKey">Show</button>
+              </div>
+            </div>
+
+            <div class="alert hidden" id="apiFeedback" role="alert"></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="savePexelsKeyBtn">Test &amp; Save Key</button>
+              <button type="button" class="btn btn-danger-outline hidden" id="disconnectPexelsBtn">Disconnect Key</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Pixabay API Configuration (Second Key)</h2>
+                <p>Add a free Pixabay API key to fetch photos, illustrations, anime-style vectors, and cartoons directly from the browser. Kept strictly inside this admin portal.</p>
+              </div>
+              <span class="status-badge" id="pixabayPanelBadge">
+                <span class="dot"></span>
+                <span id="pixabayPanelBadgeText">Not connected</span>
+              </span>
+            </div>
+
+            <div class="info-strip">
+              <div>
+                <strong>Need a free Pixabay API key?</strong>
+                <p>Sign in at <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener noreferrer">pixabay.com/api/docs ↗</a> to copy your key, paste it below, and click <strong>Test &amp; Save</strong>.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pixabayKeyInput">Pixabay API Key</label>
+              <div class="input-pw-wrap">
+                <input type="password" id="pixabayKeyInput" placeholder="Paste your Pixabay API key" autocomplete="off" spellcheck="false" />
+                <button type="button" class="pw-toggle" id="togglePixabayKey">Show</button>
+              </div>
+            </div>
+
+            <div class="alert hidden" id="pixabayFeedback" role="alert"></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="savePixabayKeyBtn">Test &amp; Save Key</button>
+              <button type="button" class="btn btn-danger-outline hidden" id="disconnectPixabayBtn">Disconnect Key</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: MULTI FETCH -->
+        <section class="tab-panel" id="tab-fetch">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Fetch Multiple Wallpapers</h2>
+                <p>Query the Pexels API for multiple wallpapers at once, preview them, and publish selected items into the gallery.</p>
+              </div>
+            </div>
+
+            <div class="fetch-controls">
+              <div class="field">
+                <label for="fetchProvider">Provider</label>
+                <select id="fetchProvider">
+                  <option value="pexels">Pexels API</option>
+                  <option value="pixabay">Pixabay API</option>
+                </select>
+              </div>
+
+              <div class="field grow">
+                <label for="fetchQuery">Search topic</label>
+                <input type="text" id="fetchQuery" placeholder="marvel, anime, cartoon, cyberpunk..." value="anime scenery" />
+              </div>
+
+              <div class="field">
+                <label for="fetchOrient">Orientation</label>
+                <select id="fetchOrient">
+                  <option value="">All</option>
+                  <option value="landscape">Desktop (Landscape)</option>
+                  <option value="portrait">Mobile (Portrait)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fetchCount">Count</label>
+                <select id="fetchCount">
+                  <option value="12">12</option>
+                  <option value="24" selected>24</option>
+                  <option value="40">40</option>
+                  <option value="80">80</option>
+                </select>
+              </div>
+
+              <div class="field field-btn">
+                <button type="button" class="btn btn-primary" id="runFetchBtn">Fetch wallpapers</button>
+              </div>
+            </div>
+
+            <div class="preset-chips" id="fetchPresets">
+              <button type="button" class="chip" data-q="marvel superhero">Marvel</button>
+              <button type="button" class="chip" data-q="anime illustration">Anime</button>
+              <button type="button" class="chip" data-q="cartoon colorful">Cartoon</button>
+              <button type="button" class="chip" data-q="video game fantasy">Gaming</button>
+              <button type="button" class="chip" data-q="dark minimal aesthetic">Dark Minimal</button>
+              <button type="button" class="chip" data-q="galaxy nebula stars">Space</button>
+              <button type="button" class="chip" data-q="sports car dark">Cars</button>
+            </div>
+
+            <div class="alert hidden" id="fetchFeedback" role="alert"></div>
+
+            <div class="fetch-toolbar hidden" id="fetchToolbar">
+              <span id="fetchSummary">0 fetched · 0 selected</span>
+              <div class="toolbar-btns">
+                <button type="button" class="btn btn-ghost btn-sm" id="selectAllFetchedBtn">Select all</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="clearFetchedSelBtn">Clear</button>
+                <button type="button" class="btn btn-primary btn-sm" id="publishSelectedBtn">Add selected to gallery</button>
+              </div>
+            </div>
+
+            <div class="preview-grid" id="fetchGrid"></div>
+          </div>
+        </section>
+
+        <!-- TAB: CUSTOM LIBRARY -->
+        <section class="tab-panel" id="tab-library">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Bulk Add Wallpaper URLs</h2>
+                <p>Paste one or more direct high-res image URLs (one per line) to add them immediately to the public gallery.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="bulkUrlsInput">Image URLs (one per line)</label>
+              <textarea id="bulkUrlsInput" rows="4" placeholder="https://example.com/wallpaper-1.jpg&#10;https://example.com/wallpaper-2.jpg"></textarea>
+            </div>
+
+            <div class="fetch-controls">
+              <div class="field">
+                <label for="bulkOrient">Orientation</label>
+                <select id="bulkOrient">
+                  <option value="desktop">Desktop</option>
+                  <option value="mobile">Mobile</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bulkCategory">Category</label>
+                <select id="bulkCategory">
+                  <option value="minimal">Minimal</option>
+                  <option value="amoled">Dark</option>
+                  <option value="mountains">Mountains</option>
+                  <option value="cyberpunk">Cyberpunk</option>
+                  <option value="space">Space</option>
+                  <option value="nature">Nature</option>
+                  <option value="ocean">Ocean</option>
+                  <option value="abstract">Abstract</option>
+                  <option value="technology">Technology</option>
+                  <option value="god">God</option>
+                  <option value="architecture">Architecture</option>
+                  <option value="cars">Cars</option>
+                </select>
+              </div>
+              <div class="field field-btn">
+                <button type="button" class="btn btn-primary" id="addBulkUrlsBtn">Add to gallery</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Saved Custom Wallpapers (<span id="customLibCount">0</span>)</h2>
+                <p>These appear right inside the public gallery alongside the built-in catalog.</p>
+              </div>
+              <button type="button" class="btn btn-danger-outline btn-sm hidden" id="clearCustomLibBtn">Clear all</button>
+            </div>
+
+            <div class="preview-grid" id="customLibGrid"></div>
+            <p class="empty-msg" id="customLibEmpty">No custom wallpapers added yet. Use Multi Fetch or Bulk Add above.</p>
+          </div>
+        </section>
+
+        <!-- TAB: USERS & MODERATION -->
+        <section class="tab-panel" id="tab-moderation">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Reported Content</h2>
+                <p>Review issues submitted by users from the gallery preview modal.</p>
+              </div>
+            </div>
+            <div id="reportsList" class="admin-list-table">
+              <p class="empty-msg">No reports submitted yet.</p>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>User Accounts</h2>
+                <p>Directory of registered UIwallpapers users stored in Cloud Firestore.</p>
+              </div>
+            </div>
+            <div id="usersList" class="admin-list-table">
+              <p class="empty-msg">Sign in with Firebase Admin to load user accounts.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js?v=4"></script>
+  <script src="firebase-backend.js?v=4"></script>
+  <script src="catalog.js?v=4"></script>
+  <script src="admin.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Firebase cache & debug logs
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+*.log
+
+# Dependencies & local env
+node_modules/
+.env
+.env.*
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini

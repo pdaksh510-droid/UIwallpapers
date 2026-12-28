@@ -1,0 +1,126 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Admin role registry — managed strictly via Firebase Console or Admin SDK
+    match /admins/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // Private admin-only config (provider API keys, internal flags)
+    match /config/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Gallery settings — signed-in users can read, admins can edit
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Published custom wallpapers — signed-in users can browse, admins manage
+    match /wallpapers/{wallpaperId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Aggregated download counters per wallpaper (signed-in read + atomic +1 increment)
+    match /stats/{wallpaperId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.downloads is int
+        && request.resource.data.downloads == 1;
+      allow update: if isSignedIn()
+        && request.resource.data.downloads is int
+        && request.resource.data.downloads == resource.data.downloads + 1;
+      allow delete: if isAdmin();
+    }
+
+    // Content moderation reports (users can submit, only admins read/moderate)
+    match /reports/{reportId} {
+      allow create: if isSignedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 2
+        && request.resource.data.reason.size() <= 300;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Unique @username reservation (stores ONLY uid + createdAt, never email)
+    match /usernames/{username} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && username.matches('^[a-z0-9._-]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/usernames/$(username));
+      allow delete: if isSignedIn()
+        && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    // Owner-only user profile & personal data (admins can view directory)
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80;
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && (!('name' in request.resource.data) || (
+          request.resource.data.name is string &&
+          request.resource.data.name.size() >= 1 &&
+          request.resource.data.name.size() <= 80
+        ))
+        && (!('vibes' in request.resource.data) || (
+          request.resource.data.vibes is list &&
+          request.resource.data.vibes.size() <= 5
+        ));
+      allow delete: if isOwner(uid);
+
+      // Strictly owner-only saved data
+      match /favorites/{wallpaperId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /collections/{collectionId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /history/{entryId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /recent/{wallpaperId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
