@@ -340,12 +340,24 @@
   }
 
   /* -------------------- Showcase Carousel -------------------- */
+  const EDITORIAL_HERO_SLIDE = {
+    id: 'editorial_hero',
+    title: 'Alpine Prism Study',
+    category: 'featured',
+    orientation: 'mobile',
+    width: 1792,
+    height: 2400,
+    avgColor: '#f48fb1',
+    preview: 'auth-hero.jpg',
+    thumb: 'auth-hero.jpg',
+  };
+
   function buildSlides() {
     const catalog = Array.isArray(window.CURATED_WALLPAPERS) ? window.CURATED_WALLPAPERS : [];
     const picked = SHOWCASE_IDS
       .map((id) => catalog.find((w) => w.id === id))
       .filter(Boolean);
-    slides = picked.length >= 3 ? picked : FALLBACK_SLIDES;
+    slides = [EDITORIAL_HERO_SLIDE, ...(picked.length >= 2 ? picked : FALLBACK_SLIDES)];
   }
 
   function renderDots() {
@@ -391,10 +403,12 @@
     }
 
     const catLabel = item.category ? item.category.charAt(0).toUpperCase() + item.category.slice(1) : 'Curated';
-    el.showcaseCategory.textContent = `${catLabel} · ${item.orientation === 'mobile' ? 'Mobile' : '4K Desktop'}`;
-    el.creditTitle.textContent = item.title;
-    el.creditMeta.textContent = `${item.width} × ${item.height}`;
-    el.creditSwatch.style.background = item.avgColor || '#27272a';
+    if (el.showcaseCategory) {
+      el.showcaseCategory.textContent = `${catLabel} · ${item.orientation === 'mobile' ? 'Mobile' : '4K Desktop'}`;
+    }
+    if (el.creditTitle) el.creditTitle.textContent = item.title;
+    if (el.creditMeta) el.creditMeta.textContent = item.id === 'editorial_hero' ? 'Featured Edition' : `${item.width} × ${item.height}`;
+    if (el.creditSwatch) el.creditSwatch.style.background = item.avgColor || '#f48fb1';
 
     el.slideDots.querySelectorAll('.slide-dot').forEach((d, i) => {
       const act = i === slideIdx;
@@ -405,8 +419,8 @@
 
   function restartSlideTimer() {
     clearInterval(slideTimer);
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    slideTimer = setInterval(() => showSlide(slideIdx + 1), 6500);
+    // Keep the bespoke editorial collage composed on first paint;
+    // users can cycle curated artworks cleanly with the arrows or dots.
   }
 
   function updateClock() {
