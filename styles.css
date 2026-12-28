@@ -3321,3 +3321,175 @@ kbd {
   padding: 2px 6px;
   border-radius: 99px;
 }
+
+/* ==========================================================
+   Thin Dark Atmospheric Blurred-Photo Header & Bespoke Brand
+   ========================================================== */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  overflow: visible;
+  background: #07080b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.header-photo-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('auth-hero.jpg');
+  background-size: cover;
+  background-position: 62% 48%;
+  filter: blur(11px) saturate(1.12) brightness(0.56);
+  transform: scale(1.14);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 0;
+  clip-path: inset(0);
+}
+
+.header-photo-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 7, 10, 0.98) 0%,
+    rgba(7, 8, 12, 0.9) 24%,
+    rgba(10, 11, 15, 0.56) 54%,
+    rgba(14, 12, 16, 0.44) 74%,
+    rgba(6, 7, 10, 0.84) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.top-header .header-inner {
+  position: relative;
+  z-index: 2;
+  height: 58px;
+  color: #f8fafc;
+}
+
+.brand-mark-crest {
+  width: auto !important;
+  height: auto !important;
+  background: none !important;
+  border: none !important;
+  color: #ffffff;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45));
+}
+
+.brand-wordmark-split {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 1.18rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.brand-wordmark-split .bw-bold {
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.038em;
+}
+
+.brand-wordmark-split .bw-light {
+  font-weight: 300;
+  color: #e6cbb1;
+  letter-spacing: -0.015em;
+  margin-left: 1px;
+}
+
+/* Harmonize controls cleanly against the dark photo strip */
+.top-header .search-wrap {
+  background: rgba(12, 13, 18, 0.54);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.top-header .search-input,
+.top-header .search-icon,
+.top-header .search-kbd {
+  color: #f1f5f9;
+}
+
+.top-header .search-input::placeholder {
+  color: rgba(241, 245, 249, 0.62);
+}
+
+.top-header .device-switcher {
+  background: rgba(12, 13, 18, 0.52);
+  border-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.top-header .device-btn {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.top-header .device-btn.active {
+  color: #09090b;
+}
+
+.top-header .device-pill-bg {
+  background: #ffffff;
+}
+
+.top-header .icon-pill-btn {
+  background: rgba(12, 13, 18, 0.5);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.top-header .icon-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.top-header .auth-signin-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.top-header .auth-signin-btn:hover {
+  background: #ffffff;
+  color: #09090b;
+}
+
+.top-header .account-popover {
+  color: var(--text);
+}
+
+/* Make sure clipped photo background never escapes header */
+.top-header {
+  isolation: isolate;
+}
+.header-photo-bg,
+.header-photo-scrim {
+  overflow: hidden;
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .brand-wordmark-split {
+    font-size: 1.02rem;
+  }
+  .brand-mark-crest svg {
+    width: 26px;
+    height: 23px;
+  }
+}

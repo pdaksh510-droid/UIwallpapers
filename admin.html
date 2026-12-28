@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="admin.css" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2309090b'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='none' stroke='%23fafafa' stroke-width='2'/%3E%3Ccircle cx='12.5' cy='12.5' r='1.7' fill='%23fafafa'/%3E%3Cpath d='M7.5 21l4.8-4.8 3.2 3.2 3-3 6 6' fill='none' stroke='%23fafafa' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="uiw-logo.svg" />
 </head>
 <body>
   <!-- ============================================
@@ -18,14 +18,25 @@
   <div class="login-screen" id="adminLoginScreen">
     <header class="login-topbar">
       <a href="index.html" class="brand" aria-label="Back to UIwallpapers">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="4" />
-            <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" />
-            <path d="M21 15l-4.5-4.5a1.2 1.2 0 0 0-1.7 0L7 18.3" />
+        <span class="brand-mark" aria-hidden="true" style="background:none;border:none;width:auto;height:auto;">
+          <svg viewBox="0 0 64 56" width="26" height="22" fill="none" aria-hidden="true">
+            <defs>
+              <mask id="uiw-adm-cut">
+                <rect width="64" height="56" fill="#fff" />
+                <g transform="translate(27.2 25.2)" fill="#000">
+                  <path d="M0 -5.6 L1.35 -1.35 L5.6 0 L1.35 1.35 L0 5.6 L-1.35 1.35 L-5.6 0 L-1.35 -1.35 Z" />
+                  <path d="M0 -3.9 L0.95 -0.95 L3.9 0 L0.95 0.95 L0 3.9 L-0.95 0.95 L-3.9 0 L-0.95 -0.95 Z" transform="rotate(45)" />
+                  <circle cx="0" cy="0" r="1.15" fill="#fff" />
+                </g>
+              </mask>
+            </defs>
+            <path d="M42.5 5.5 C23 11.2, 16.5 24.5, 23.2 38.4 C27.8 38.9, 32.6 38.4, 36.4 37.1 C29.8 28.4, 31.4 16.2, 42.5 5.5 Z" fill="currentColor" mask="url(#uiw-adm-cut)" />
+            <path d="M36.8 18.6 C42.8 23.2, 45.8 29.2, 48.2 34.8 C43.2 35.1, 38.8 33.9, 35.4 31.6 C34.8 26.8, 35.2 22.4, 36.8 18.6 Z" fill="currentColor" />
+            <path d="M5.5 37.6 C20.5 41.8, 39.5 43.2, 58.8 41.2 C41.5 46.8, 19.5 45.4, 5.5 37.6 Z" fill="currentColor" />
+            <path d="M35 44.4 C37.2 47.4, 39 49.6, 41.8 52 C37.6 50.6, 33.6 48.2, 30.2 45.2 Z" fill="currentColor" />
           </svg>
         </span>
-        <span class="brand-name">UIwallpapers</span>
+        <span class="brand-name"><strong>UI</strong><span style="font-weight:300;opacity:0.86;">wallpaper</span></span>
       </a>
 
       <div class="topbar-right">
