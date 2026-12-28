@@ -1880,13 +1880,28 @@ a {
 }
 
 .mock-phone-frame {
-  height: min(660px, calc(92vh - 160px));
+  height: min(560px, calc(92vh - 205px));
+  max-height: 100%;
   aspect-ratio: 9 / 19.2;
   padding: 8px;
   border-radius: 38px;
   background: #18181b;
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: var(--shadow-lg);
+}
+
+.studio-stage {
+  padding-top: 64px;
+  padding-bottom: 58px;
+}
+
+.filter-surface img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92vh - 205px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 
 .mock-phone-screen {

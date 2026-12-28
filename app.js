@@ -625,11 +625,11 @@
     const dItem = desktops[state.heroPairIndex % desktops.length];
     const mItem = mobiles[state.heroPairIndex % mobiles.length];
 
-    el.heroDesktopImg.src = dItem.thumb;
+    el.heroDesktopImg.src = dItem.preview || dItem.original || dItem.thumb;
     el.heroDesktopImg.alt = dItem.title;
     el.stageDesktopCard.dataset.id = dItem.id;
 
-    el.heroMobileImg.src = mItem.thumb;
+    el.heroMobileImg.src = mItem.preview || mItem.original || mItem.thumb;
     el.heroMobileImg.alt = mItem.title;
     el.stageMobileCard.dataset.id = mItem.id;
 
@@ -1012,6 +1012,13 @@
   /* -------------------- JS-Balanced Masonry Grid -------------------- */
   function getColumnCount() {
     const w = window.innerWidth;
+    if (state.device === 'mobile') {
+      // Portrait 9:16 cards look crisp and balanced with more columns instead of giant tall blocks
+      if (w < 540) return 2;
+      if (w < 840) return 3;
+      if (w < 1180) return state.density === 'cozy' ? 3 : state.density === 'compact' ? 5 : 4;
+      return state.density === 'cozy' ? 4 : state.density === 'compact' ? 6 : 5;
+    }
     if (w < 540) return state.density === 'compact' ? 2 : 1;
     if (w < 840) return state.density === 'cozy' ? 2 : 2;
     if (w < 1180) return state.density === 'cozy' ? 2 : state.density === 'compact' ? 4 : 3;
@@ -1043,7 +1050,9 @@
       }
 
       const ratio = item.height / item.width;
-      const clampedRatio = Math.max(0.56, Math.min(1.65, ratio));
+      const clampedRatio = state.device === 'mobile'
+        ? Math.max(1.2, Math.min(2.05, ratio))
+        : Math.max(0.56, Math.min(1.68, ratio));
       shortest.height += clampedRatio;
 
       const card = buildCard(item, idx, clampedRatio);
@@ -1105,11 +1114,14 @@
     img.addEventListener('load', () => img.classList.add('loaded'));
     let fallbackStep = 0;
     img.addEventListener('error', () => {
-      if (fallbackStep === 0 && item.preview && item.preview !== img.src) {
+      if (fallbackStep === 0 && item.fallbackThumb && item.fallbackThumb !== img.src) {
         fallbackStep = 1;
-        img.src = item.preview;
-      } else if (fallbackStep <= 1 && item.original && item.original !== img.src) {
+        img.src = item.fallbackThumb;
+      } else if (fallbackStep <= 1 && item.preview && item.preview !== img.src) {
         fallbackStep = 2;
+        img.src = item.preview;
+      } else if (fallbackStep <= 2 && item.original && item.original !== img.src) {
+        fallbackStep = 3;
         img.src = item.original;
       } else {
         card.remove();
@@ -1440,15 +1452,16 @@
     el.exportPresetSelect.value = item.orientation === 'mobile' ? 'mobile_promax' : 'desktop_4k';
     updatePresetNote();
 
-    // Set image sources with resilient fallback chain (no crossorigin block on th.wallhaven.cc)
+    // Set image sources using sharpest full-res first (prevents 169x300 / 300x169 Wallhaven blur)
     const setImgWithFallback = (imgEl) => {
-      const chain = [item.preview, item.original, item.thumb].filter(Boolean);
+      const chain = [item.original, item.preview, item.fallbackThumb, item.thumb].filter(Boolean);
+      const unique = [...new Set(chain)];
       let idx = 0;
       imgEl.onerror = () => {
         idx += 1;
-        if (idx < chain.length) imgEl.src = chain[idx];
+        if (idx < unique.length) imgEl.src = unique[idx];
       };
-      imgEl.src = chain[0] || '';
+      imgEl.src = unique[0] || '';
     };
     el.studioImg.alt = item.title;
     setImgWithFallback(el.studioImg);

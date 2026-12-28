@@ -257,3 +257,21 @@
     {"id":"wh_42wwx9","title":"Zeus Mythology #12","photographer":"UIwallpapers","photographerUrl":"","url":"https://w.wallhaven.cc/full/42/wallhaven-42wwx9.jpg","width":6016,"height":4000,"orientation":"desktop","category":"god","colorBucket":"orange","avgColor":"#000000","popularity":95,"tags":["god","zeus","mythology","divine","greek","desktop"],"thumb":"https://th.wallhaven.cc/lg/42/42wwx9.jpg","preview":"https://th.wallhaven.cc/orig/42/42wwx9.jpg","original":"https://w.wallhaven.cc/full/42/wallhaven-42wwx9.jpg"}
   );
 })();
+
+
+/* PRISMWALL_SHARP_WH_FIX */
+(function () {
+  if (!Array.isArray(window.CURATED_WALLPAPERS)) return;
+  window.CURATED_WALLPAPERS = window.CURATED_WALLPAPERS.map((w) => {
+    if (!w || !String(w.id || '').startsWith('wh_') || !w.original) return w;
+    // Wallhaven th.wallhaven.cc/orig/* is only 169x300 (mobile) / 300x169 (desktop),
+    // and th.wallhaven.cc/lg/* is a 432x243 landscape crop that zooms/blurs portrait cards.
+    // Promote crisp full-res w.wallhaven.cc/full/* for preview & mobile thumbnails.
+    return {
+      ...w,
+      thumb: w.orientation === 'mobile' ? w.original : w.original,
+      preview: w.original,
+      fallbackThumb: w.thumb,
+    };
+  });
+})();
