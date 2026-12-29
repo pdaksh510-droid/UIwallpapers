@@ -3763,3 +3763,270 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .header-photo-bg { animation: none; }
 }
+
+/* ==========================================================
+   Hero 3D Auto-Sliding Stage + Gradient Studio Inspector & Top Download
+   ========================================================== */
+.hero-stage {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+/* Soft matching aurora glow beneath 3D stage */
+.hero-stage::before {
+  content: '';
+  position: absolute;
+  inset: 8% 4% 4% 4%;
+  border-radius: 32px;
+  background: radial-gradient(circle at 25% 30%, rgba(244, 63, 94, 0.28), transparent 55%),
+              radial-gradient(circle at 75% 60%, rgba(56, 189, 248, 0.28), transparent 55%),
+              radial-gradient(circle at 50% 50%, rgba(167, 139, 250, 0.26), transparent 60%);
+  filter: blur(44px);
+  z-index: -1;
+  pointer-events: none;
+  animation: heroGlowPulse 7s ease-in-out infinite alternate;
+}
+
+@keyframes heroGlowPulse {
+  from { opacity: 0.72; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+.hero-stage .stage-desktop-frame {
+  transform-style: preserve-3d;
+  transform: rotateY(calc(-10deg + var(--tilt-y, 0deg))) rotateX(calc(3.5deg + var(--tilt-x, 0deg)));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52), 0 0 40px rgba(167, 139, 250, 0.16);
+}
+
+.hero-stage .stage-desktop-screen {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Specular diagonal glass sheen */
+.hero-stage .stage-desktop-screen::after,
+.hero-stage .stage-phone-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 28%, transparent 52%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hero-stage .stage-desktop-screen img,
+.hero-stage .stage-phone-screen img {
+  transition: opacity 0.55s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.hero-stage .stage-desktop-screen img.is-swapping,
+.hero-stage .stage-phone-screen img.is-swapping {
+  opacity: 0.18;
+  transform: scale(1.06);
+}
+
+.hero-stage .stage-phone-frame {
+  transform-style: preserve-3d;
+  transform: translateZ(56px) rotateY(calc(-12deg + var(--tilt-y, 0deg) * 1.15)) rotateX(calc(3deg + var(--tilt-x, 0deg) * 1.1)) rotateZ(2deg);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.65), 0 0 28px rgba(56, 189, 248, 0.2);
+  animation: phoneFloat3D 5.8s ease-in-out infinite;
+}
+
+@keyframes phoneFloat3D {
+  0%, 100% { margin-bottom: 0px; }
+  50% { margin-bottom: 10px; }
+}
+
+.hero-stage:hover .stage-phone-frame {
+  animation-play-state: paused;
+}
+
+/* Move cycle button cleanly to bottom-left so it never covers the phone clock */
+.hero-stage .stage-cycle-btn {
+  position: absolute;
+  left: 14px;
+  right: auto;
+  top: auto;
+  bottom: 14px;
+  z-index: 12;
+  background: rgba(12, 13, 20, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #fff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.hero-stage .stage-cycle-btn:hover {
+  background: linear-gradient(135deg, #f472b6, #a78bfa, #38bdf8);
+  color: #0b0c12;
+  border-color: transparent;
+}
+
+/* ==========================================================
+   Studio Modal — Top Always-Visible Download + Matching Aurora Gradient
+   ========================================================== */
+.studio-shell {
+  border-color: rgba(167, 139, 250, 0.24);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65), 0 0 60px rgba(139, 92, 246, 0.14);
+}
+
+.studio-topbar {
+  background:
+    radial-gradient(60% 180% at 8% 50%, rgba(244, 63, 94, 0.22), transparent 65%),
+    radial-gradient(60% 180% at 52% 50%, rgba(139, 92, 246, 0.22), transparent 65%),
+    radial-gradient(60% 180% at 92% 50%, rgba(6, 182, 212, 0.22), transparent 65%),
+    rgba(12, 13, 20, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+[data-theme="light"] .studio-topbar {
+  background:
+    radial-gradient(60% 180% at 8% 50%, rgba(244, 114, 182, 0.22), transparent 65%),
+    radial-gradient(60% 180% at 52% 50%, rgba(167, 139, 250, 0.22), transparent 65%),
+    radial-gradient(60% 180% at 92% 50%, rgba(56, 189, 248, 0.2), transparent 65%),
+    rgba(252, 252, 254, 0.94);
+  border-bottom-color: rgba(15, 16, 20, 0.08);
+}
+
+/* Vibrant Top-Bar Download Button — ALWAYS visible on Desktop, Tablet & Mobile */
+.studio-top-dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 9999px;
+  border: none;
+  background: linear-gradient(125deg, #f472b6 0%, #a78bfa 50%, #38bdf8 100%);
+  color: #0b0c12;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(167, 139, 250, 0.35);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s, filter 0.2s;
+}
+
+.studio-top-dl-btn:hover {
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 26px rgba(167, 139, 250, 0.5);
+}
+
+.studio-top-dl-btn:active {
+  transform: scale(0.97);
+}
+
+/* Studio Sidebar with Cohesive Aurora Gradient Matching Body */
+.studio-sidebar {
+  background:
+    radial-gradient(120% 42% at 15% 0%, rgba(236, 72, 153, 0.16), transparent 65%),
+    radial-gradient(110% 45% at 88% 36%, rgba(139, 92, 246, 0.18), transparent 68%),
+    radial-gradient(110% 45% at 20% 95%, rgba(6, 182, 212, 0.18), transparent 68%),
+    #0e1017;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="light"] .studio-sidebar {
+  background:
+    radial-gradient(120% 42% at 15% 0%, rgba(244, 114, 182, 0.16), transparent 65%),
+    radial-gradient(110% 45% at 88% 36%, rgba(167, 139, 250, 0.18), transparent 68%),
+    radial-gradient(110% 45% at 20% 95%, rgba(56, 189, 248, 0.16), transparent 68%),
+    #fafafd;
+  border-left-color: rgba(15, 16, 20, 0.08);
+}
+
+.studio-sidebar .sidebar-card,
+.studio-sidebar .meta-box,
+.studio-sidebar .sidebar-section {
+  background: rgba(20, 22, 34, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+[data-theme="light"] .studio-sidebar .sidebar-card,
+[data-theme="light"] .studio-sidebar .meta-box,
+[data-theme="light"] .studio-sidebar .sidebar-section {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(15, 16, 20, 0.08);
+}
+
+/* Keep 3840×2573 cleanly on a single line */
+.studio-sidebar .meta-box strong {
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.studio-sidebar .photographer-avatar {
+  background: linear-gradient(135deg, #f472b6, #a78bfa, #38bdf8);
+  color: #0b0c12;
+  font-weight: 800;
+}
+
+/* Matching Gradient Primary Download CTA in sidebar */
+.studio-sidebar #studioDownloadBtn {
+  background: linear-gradient(125deg, #f472b6 0%, #a78bfa 50%, #38bdf8 100%);
+  color: #0b0c12;
+  border: none;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(167, 139, 250, 0.34);
+}
+
+.studio-sidebar #studioDownloadBtn:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 32px rgba(167, 139, 250, 0.5);
+}
+
+.studio-sidebar .focus-pill.active,
+.studio-sidebar .rot-btn.active {
+  background: linear-gradient(125deg, #f472b6, #a78bfa, #38bdf8);
+  color: #0b0c12;
+  border-color: transparent;
+}
+
+.studio-sidebar input[type="range"] {
+  accent-color: #a78bfa;
+}
+
+.studio-sidebar .dl-progress-bar span {
+  background: linear-gradient(90deg, #f472b6, #a78bfa, #38bdf8);
+}
+
+.studio-sidebar .mono-tag {
+  background: rgba(167, 139, 250, 0.18);
+  color: #d8b4fe;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+[data-theme="light"] .studio-sidebar .mono-tag {
+  color: #6d28d9;
+}
+
+@media (max-width: 640px) {
+  .studio-top-dl-btn {
+    padding: 0 11px;
+    height: 34px;
+    font-size: 0.76rem;
+  }
+  .hero-stage .stage-desktop-frame {
+    transform: rotateY(-5deg) rotateX(2deg);
+  }
+  .hero-stage .stage-phone-frame {
+    transform: translateZ(24px) rotateZ(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage::before,
+  .hero-stage .stage-phone-frame {
+    animation: none !important;
+  }
+}
