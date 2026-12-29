@@ -360,7 +360,7 @@ a {
   background: var(--surface);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-sm);
-  transition: transform 0.24s var(--ease-out), width 0.24s var(--ease-out);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -4028,5 +4028,142 @@ html, body {
   .hero-stage::before,
   .hero-stage .stage-phone-frame {
     animation: none !important;
+  }
+}
+
+/* ==========================================================
+   Full-Width Studio Stage (Sidebar Removed) + Gliding Tab Pills
+   ========================================================== */
+.studio-body {
+  grid-template-columns: 1fr;
+}
+
+.studio-stage {
+  background:
+    radial-gradient(60% 45% at 20% 10%, rgba(236, 72, 153, 0.08), transparent 65%),
+    radial-gradient(60% 45% at 85% 90%, rgba(6, 182, 212, 0.08), transparent 65%),
+    var(--bg);
+}
+
+.studio-shell {
+  width: min(1240px, 100%);
+}
+
+/* Shared Gliding Pill Indicator */
+.tab-glide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 9999px;
+  background: linear-gradient(125deg, #f472b6 0%, #a78bfa 50%, #38bdf8 100%);
+  box-shadow: 0 4px 16px rgba(167, 139, 250, 0.34);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.tab-glide-pill.is-ready {
+  opacity: 1;
+}
+
+/* Category Tabs Gliding Pill */
+.categories-scroll {
+  position: relative;
+  gap: 4px;
+  padding: 4px 0 12px;
+}
+
+.categories-scroll .tab-glide-pill {
+  top: 4px;
+  height: 32px;
+}
+
+.cat-chip {
+  position: relative;
+  z-index: 1;
+  border-radius: 9999px;
+  padding: 0 13px;
+  transition: color 0.22s ease, background-color 0.18s ease;
+}
+
+.cat-chip:hover {
+  background: var(--surface-2);
+}
+
+.cat-chip.active,
+.cat-chip.active:hover {
+  background: transparent;
+  color: #0b0c12;
+  font-weight: 700;
+}
+
+/* Studio Preview Mode Tabs Gliding Pill */
+.preview-mode-switch {
+  position: relative;
+  border-radius: 9999px;
+  padding: 3px;
+}
+
+.preview-mode-switch .tab-glide-pill {
+  top: 3px;
+  height: calc(100% - 6px);
+  border-radius: 9999px;
+}
+
+.pmode-btn {
+  position: relative;
+  z-index: 1;
+  border-radius: 9999px;
+  padding: 5px 14px;
+  transition: color 0.22s ease;
+}
+
+.pmode-btn.active {
+  background: transparent;
+  box-shadow: none;
+  color: #0b0c12;
+  font-weight: 700;
+}
+
+/* Saved Drawer Tabs Gliding Pill */
+.drawer-tabs {
+  position: relative;
+}
+
+.drawer-tabs .tab-glide-pill {
+  top: 10px;
+  height: 32px;
+  border-radius: 9999px;
+}
+
+.drawer-tab {
+  position: relative;
+  z-index: 1;
+  border-radius: 9999px;
+  transition: color 0.22s ease, background-color 0.18s ease;
+}
+
+.drawer-tab:hover {
+  background: var(--surface-2);
+}
+
+.drawer-tab.active,
+.drawer-tab.active:hover {
+  background: transparent;
+  color: #0b0c12;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-glide-pill,
+  .device-pill-bg {
+    transition: none !important;
   }
 }

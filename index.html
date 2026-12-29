@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <link rel="icon" type="image/svg+xml" href="uiw-logo.svg" />
 </head>
 <body>
@@ -246,7 +246,9 @@
 
     <!-- Category Tabs & Toolbar -->
     <section class="controls-bar" id="controlsBar" aria-label="Categories and gallery controls">
-      <div class="categories-scroll" id="categoriesStrip" role="tablist" aria-label="Wallpaper categories"></div>
+      <div class="categories-scroll" id="categoriesStrip" role="tablist" aria-label="Wallpaper categories">
+        <span class="tab-glide-pill" id="catPillBg" aria-hidden="true"></span>
+      </div>
 
       <div class="gallery-toolbar">
         <div class="result-meta">
@@ -378,6 +380,7 @@
         </div>
 
         <div class="preview-mode-switch" role="tablist" aria-label="Device mockup preview">
+          <span class="tab-glide-pill" id="pmodePillBg" aria-hidden="true"></span>
           <button type="button" class="pmode-btn active" data-pmode="clean" role="tab">Original</button>
           <button type="button" class="pmode-btn" data-pmode="desktop" role="tab">Desktop</button>
           <button type="button" class="pmode-btn" data-pmode="lockscreen" role="tab">Lock</button>
@@ -521,7 +524,6 @@
               <button type="button" class="inline-tool-btn" data-fit="cover">Cover</button>
               <button type="button" class="inline-tool-btn" data-fit="none">Original</button>
             </div>
-            <button type="button" class="inline-tool-btn" id="beforeAfterBtn" title="Toggle original before/after comparison">Before / After</button>
             <button type="button" class="inline-tool-btn" id="studioFullscreenBtn" title="Fullscreen preview">Fullscreen</button>
           </div>
 
@@ -530,189 +532,6 @@
             <button type="button" class="inline-tool-btn active" id="toggleMockExtrasBtn">Widgets on</button>
           </div>
         </div>
-
-        <!-- Inspector Sidebar -->
-        <aside class="studio-sidebar">
-          <div class="sidebar-card photographer-card">
-            <div class="photographer-avatar" id="studioAvatar">P</div>
-            <div class="photographer-info">
-              <strong id="studioPhotographer">Photographer</strong>
-              <span class="studio-cat-tag" id="studioCategoryLabel">Category</span>
-            </div>
-            <a class="studio-orig-link" id="studioPexelsLink" href="#" target="_blank" rel="noopener noreferrer" title="Open source link">↗</a>
-          </div>
-
-          <div class="meta-chips-grid meta-chips-extended">
-            <div class="meta-box">
-              <small>Resolution</small>
-              <strong id="studioRes">—</strong>
-            </div>
-            <div class="meta-box">
-              <small>Ratio</small>
-              <strong id="studioRatio">—</strong>
-            </div>
-            <div class="meta-box">
-              <small>Format</small>
-              <strong id="studioFormat">—</strong>
-            </div>
-            <div class="meta-box">
-              <small>File size</small>
-              <strong id="studioSize">—</strong>
-            </div>
-            <div class="meta-box">
-              <small>Downloads</small>
-              <strong id="studioDownloads">0</strong>
-            </div>
-            <button type="button" class="meta-box meta-color-btn" id="studioColorBtn" title="Copy hex">
-              <small>Tone</small>
-              <span class="meta-color-val">
-                <span class="meta-swatch" id="studioColorSwatch"></span>
-                <strong id="studioColorHex">#000000</strong>
-              </span>
-            </button>
-          </div>
-
-          <div class="sidebar-section">
-            <div class="sidebar-section-head">
-              <h3>Export</h3>
-              <span class="mono-tag" id="exportPresetNote">Original</span>
-            </div>
-
-            <div class="crop-align-row">
-              <span class="crop-label">Size</span>
-              <select id="exportPresetSelect" class="studio-select" aria-label="Export resolution preset">
-                <option value="original">Original Full Quality</option>
-                <option value="mobile_hd">Mobile HD (1080 × 2400)</option>
-                <option value="mobile_promax">Phone Pro Max (1290 × 2796)</option>
-                <option value="mobile_4k">Mobile 4K (1440 × 3200)</option>
-                <option value="desktop_fhd">Full HD (1920 × 1080)</option>
-                <option value="desktop_qhd">QHD (2560 × 1440)</option>
-                <option value="ultrawide">Ultrawide (3440 × 1440)</option>
-                <option value="desktop_4k">4K UHD (3840 × 2160)</option>
-                <option value="desktop_6k">6K (6016 × 3384)</option>
-                <option value="desktop_8k">8K (7680 × 4320)</option>
-                <option value="tablet">Tablet 3:4 (2048 × 2732)</option>
-              </select>
-            </div>
-
-            <div class="export-meta-row">
-              <span class="scale-badge" id="exportScaleBadge">Native resolution</span>
-              <select id="exportFormatSelect" class="studio-select format-select" aria-label="Export format">
-                <option value="auto">Auto</option>
-                <option value="jpg">JPG</option>
-                <option value="png">PNG</option>
-                <option value="webp">WebP</option>
-              </select>
-            </div>
-
-            <div class="crop-focus-row hidden" id="cropFocusRow">
-              <span class="crop-label">Crop</span>
-              <div class="focus-pills" role="group" aria-label="Crop position">
-                <button type="button" class="focus-pill" data-focus="top">Top</button>
-                <button type="button" class="focus-pill active" data-focus="center">Center</button>
-                <button type="button" class="focus-pill" data-focus="bottom">Bottom</button>
-              </div>
-            </div>
-
-            <div class="dl-progress-wrap hidden" id="dlProgressWrap" aria-live="polite">
-              <div class="dl-progress-bar"><span id="dlProgressFill"></span></div>
-              <small id="dlProgressLabel">Downloading… 0%</small>
-            </div>
-
-            <button type="button" class="btn-expressive btn-primary btn-full" id="studioDownloadBtn">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              <span id="studioDownloadText">Download</span>
-            </button>
-
-            <div class="quick-utility-row">
-              <button type="button" class="util-btn" id="studioCopyUrlBtn">Copy URL</button>
-              <button type="button" class="util-btn" id="studioSaveToColBtn">Add to list</button>
-              <button type="button" class="util-btn" id="studioSimilarColorBtn">Match tone</button>
-            </div>
-            <button type="button" class="report-inline-btn" id="studioReportBtn">Report issue with this wallpaper</button>
-          </div>
-
-          <div class="sidebar-section">
-            <div class="sidebar-section-head">
-              <h3>Adjust</h3>
-              <button type="button" class="link-reset-btn" id="resetFiltersBtn">Reset</button>
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-row">
-                <label for="sliderZoom">Zoom</label>
-                <span id="valZoom">100%</span>
-              </div>
-              <input type="range" id="sliderZoom" min="50" max="250" value="100" />
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-row">
-                <label for="sliderRotate">Rotation</label>
-                <span id="valRotate">0°</span>
-              </div>
-              <div class="rotate-btns" role="group" aria-label="Rotate image">
-                <button type="button" class="rot-btn active" data-rot="0">0°</button>
-                <button type="button" class="rot-btn" data-rot="90">90°</button>
-                <button type="button" class="rot-btn" data-rot="180">180°</button>
-                <button type="button" class="rot-btn" data-rot="270">270°</button>
-              </div>
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-row">
-                <label for="sliderBlur">Blur</label>
-                <span id="valBlur">0px</span>
-              </div>
-              <input type="range" id="sliderBlur" min="0" max="24" value="0" />
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-row">
-                <label for="sliderBrightness">Brightness</label>
-                <span id="valBrightness">100%</span>
-              </div>
-              <input type="range" id="sliderBrightness" min="50" max="150" value="100" />
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-row">
-                <label for="sliderContrast">Contrast</label>
-                <span id="valContrast">100%</span>
-              </div>
-              <input type="range" id="sliderContrast" min="70" max="150" value="100" />
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-row">
-                <label for="sliderSaturation">Saturation</label>
-                <span id="valSaturation">100%</span>
-              </div>
-              <input type="range" id="sliderSaturation" min="0" max="180" value="100" />
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-row">
-                <label for="sliderDim">Dim overlay</label>
-                <span id="valDim">0%</span>
-              </div>
-              <input type="range" id="sliderDim" min="0" max="75" value="0" />
-            </div>
-            <p class="tuning-hint">Adjustments apply directly to custom preset exports.</p>
-          </div>
-
-          <div class="collection-picker hidden" id="collectionPicker">
-            <div class="cp-head">
-              <span>Save to collection</span>
-              <button type="button" id="cpCloseBtn" aria-label="Close">×</button>
-            </div>
-            <div class="cp-list" id="cpList"></div>
-            <form class="cp-new-form" id="cpNewForm">
-              <input type="text" id="cpNewInput" placeholder="New collection..." maxlength="30" required />
-              <button type="submit">Add</button>
-            </form>
-          </div>
-        </aside>
       </div>
     </div>
   </div>
@@ -731,6 +550,7 @@
       </div>
 
       <div class="drawer-tabs drawer-tabs-4" id="drawerTabs">
+        <span class="tab-glide-pill" id="drawerPillBg" aria-hidden="true"></span>
         <button type="button" class="drawer-tab active" data-dtab="favorites">Favorites</button>
         <button type="button" class="drawer-tab" data-dtab="collections">Lists</button>
         <button type="button" class="drawer-tab" data-dtab="recent">Recent</button>
@@ -809,9 +629,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=9"></script>
-  <script src="firebase-backend.js?v=9"></script>
-  <script src="catalog.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="firebase-config.js?v=10"></script>
+  <script src="firebase-backend.js?v=10"></script>
+  <script src="catalog.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

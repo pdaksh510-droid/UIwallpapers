@@ -148,6 +148,11 @@
     heroPhoneDate: $('heroPhoneDate'),
     stageCycleBtn: $('stageCycleBtn'),
     categoriesStrip: $('categoriesStrip'),
+    catPillBg: $('catPillBg'),
+    pmodePillBg: $('pmodePillBg'),
+    drawerPillBg: $('drawerPillBg'),
+    studioTopDownloadBtn: $('studioTopDownloadBtn'),
+    studioTopDownloadText: $('studioTopDownloadText'),
     galleryHeading: $('galleryHeading'),
     resultCount: $('resultCount'),
     activeColorChip: $('activeColorChip'),
@@ -411,6 +416,39 @@
     el.mockLockTime.textContent = `${hh24}:${m}`;
   }
 
+  /* -------------------- Gliding Tab Pill Helpers -------------------- */
+  function glidePill(pillEl, activeBtn) {
+    if (!pillEl || !activeBtn || !activeBtn.offsetWidth) return;
+    pillEl.style.width = `${activeBtn.offsetWidth}px`;
+    pillEl.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    pillEl.classList.add('is-ready');
+  }
+
+  function updateCategoryPill(scrollIntoView = false) {
+    const strip = el.categoriesStrip;
+    if (!strip) return;
+    const pill = $('catPillBg') || el.catPillBg;
+    const activeBtn = strip.querySelector(`.cat-chip[data-cat="${state.category}"]`) || strip.querySelector('.cat-chip.active');
+    if (pill && activeBtn) {
+      glidePill(pill, activeBtn);
+      if (scrollIntoView && typeof activeBtn.scrollIntoView === 'function') {
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+  }
+
+  function updatePreviewModePill() {
+    const pill = $('pmodePillBg') || el.pmodePillBg;
+    const activeBtn = document.querySelector(`.pmode-btn[data-pmode="${state.previewMode}"]`) || document.querySelector('.pmode-btn.active');
+    if (pill && activeBtn) glidePill(pill, activeBtn);
+  }
+
+  function updateDrawerPill() {
+    const pill = $('drawerPillBg') || el.drawerPillBg;
+    const activeBtn = document.querySelector(`.drawer-tab[data-dtab="${state.drawerTab}"]`) || document.querySelector('.drawer-tab.active');
+    if (pill && activeBtn) glidePill(pill, activeBtn);
+  }
+
   /* -------------------- Segmented Device Pill Position -------------------- */
   function updateDevicePill() {
     const btns = Array.from(document.querySelectorAll('.device-btn'));
@@ -420,7 +458,7 @@
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    if (activeBtn && activeBtn.offsetWidth) {
+    if (el.devicePillBg && activeBtn && activeBtn.offsetWidth) {
       el.devicePillBg.style.width = `${activeBtn.offsetWidth}px`;
       el.devicePillBg.style.transform = `translateX(${activeBtn.offsetLeft - 3}px)`;
     }
@@ -696,11 +734,12 @@
 
   /* -------------------- Render Categories & Color Swatches -------------------- */
   function renderCategories() {
-    el.categoriesStrip.innerHTML = CATEGORIES.map((cat) => `
+    el.categoriesStrip.innerHTML = `<span class="tab-glide-pill" id="catPillBg" aria-hidden="true"></span>` + CATEGORIES.map((cat) => `
       <button type="button" class="cat-chip ${state.category === cat.id ? 'active' : ''}" data-cat="${cat.id}" role="tab" aria-selected="${state.category === cat.id}">
         <span>${escapeHtml(cat.label)}</span>
       </button>
     `).join('');
+    el.catPillBg = $('catPillBg');
 
     el.categoriesStrip.querySelectorAll('.cat-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -715,9 +754,12 @@
           c.classList.toggle('active', act);
           c.setAttribute('aria-selected', String(act));
         });
+        updateCategoryPill(true);
         loadWallpapers(true);
       });
     });
+
+    requestAnimationFrame(() => updateCategoryPill(false));
   }
 
   function renderColorSwatches() {
@@ -1295,7 +1337,7 @@
   }
 
   function renderCollectionPicker() {
-    if (!state.studioPhoto) return;
+    if (!state.studioPhoto || !el.cpList) return;
     const pid = state.studioPhoto.id;
     el.cpList.innerHTML = state.collections.map((col) => {
       const inCol = col.items.some((x) => x.id === pid);
@@ -1333,6 +1375,7 @@
     state.drawerTab = tab;
     document.querySelectorAll('.drawer-tab').forEach((t) => t.classList.toggle('active', t.dataset.dtab === tab));
     el.savedDrawer.classList.remove('hidden');
+    requestAnimationFrame(() => updateDrawerPill());
     updateSavedBadge();
     renderDrawer();
   }
@@ -1494,35 +1537,36 @@
     state.previewMode = initialMode;
     state.beforeAfter = false;
     state.filters = { ...DEFAULT_FILTERS };
-    el.collectionPicker.classList.add('hidden');
+    el.collectionPicker?.classList.add('hidden');
     el.dlProgressWrap?.classList.add('hidden');
     el.beforeAfterBtn?.classList.remove('active');
 
-    // Sync sliders
-    el.sliderBlur.value = 0;
-    el.sliderBrightness.value = 100;
-    el.sliderContrast.value = 100;
-    el.sliderSaturation.value = 100;
-    el.sliderDim.value = 0;
+    // Sync sliders (if sidebar controls exist)
+    if (el.sliderBlur) el.sliderBlur.value = 0;
+    if (el.sliderBrightness) el.sliderBrightness.value = 100;
+    if (el.sliderContrast) el.sliderContrast.value = 100;
+    if (el.sliderSaturation) el.sliderSaturation.value = 100;
+    if (el.sliderDim) el.sliderDim.value = 0;
     if (el.sliderZoom) el.sliderZoom.value = 100;
     document.querySelectorAll('.rot-btn').forEach((b) => b.classList.toggle('active', b.dataset.rot === '0'));
     applyStudioFilters();
 
-    // Update metadata with real attributes
-    el.studioOrientBadge.textContent = item.orientation === 'mobile' ? 'MOBILE' : 'DESKTOP';
-    el.studioTitle.textContent = item.title;
-    el.studioPhotographer.textContent = item.photographer;
+    // Update topbar header metadata
+    if (el.studioOrientBadge) el.studioOrientBadge.textContent = item.orientation === 'mobile' ? 'MOBILE' : 'DESKTOP';
+    if (el.studioTitle) el.studioTitle.textContent = item.title;
+    if (el.studioFavBtn) el.studioFavBtn.classList.toggle('is-fav', Boolean(state.favorites[item.id]));
+
+    // Optional inspector fields (safely guarded if sidebar removed)
+    if (el.studioPhotographer) el.studioPhotographer.textContent = item.photographer;
     if (el.studioCategoryLabel) el.studioCategoryLabel.textContent = item.category || 'featured';
-    el.studioAvatar.textContent = (item.photographer || 'U').charAt(0).toUpperCase();
-    el.studioPexelsLink.href = item.url || item.original || '#';
-    el.studioRes.textContent = `${item.width} × ${item.height}`;
-    el.studioRatio.textContent = formatRatio(item.width, item.height);
+    if (el.studioAvatar) el.studioAvatar.textContent = (item.photographer || 'U').charAt(0).toUpperCase();
+    if (el.studioPexelsLink) el.studioPexelsLink.href = item.url || item.original || '#';
+    if (el.studioRes) el.studioRes.textContent = `${item.width} × ${item.height}`;
+    if (el.studioRatio) el.studioRatio.textContent = formatRatio(item.width, item.height);
     if (el.studioFormat) el.studioFormat.textContent = detectFormatLabel(item.original || item.preview);
     if (el.studioDownloads) el.studioDownloads.textContent = String(cloudStats[item.id]?.downloads || 0);
-    el.studioColorSwatch.style.background = item.avgColor;
-    el.studioColorHex.textContent = (item.avgColor || '#27272a').toUpperCase();
-    el.studioFavBtn.classList.toggle('is-fav', Boolean(state.favorites[item.id]));
-    probeRealFileSize(item);
+    if (el.studioColorSwatch) el.studioColorSwatch.style.background = item.avgColor;
+    if (el.studioColorHex) el.studioColorHex.textContent = (item.avgColor || '#27272a').toUpperCase();
 
     // Record recently viewed in Firestore (signed-in owner only)
     if (isCloudReady() && cloudUid) {
@@ -1533,9 +1577,11 @@
       ].slice(0, 30);
     }
 
-    // Smart default export preset
-    el.exportPresetSelect.value = item.orientation === 'mobile' ? 'mobile_promax' : 'desktop_4k';
-    updatePresetNote();
+    // Smart default export preset (if selector present)
+    if (el.exportPresetSelect) {
+      el.exportPresetSelect.value = item.orientation === 'mobile' ? 'mobile_promax' : 'desktop_4k';
+      updatePresetNote();
+    }
 
     // Set image sources using sharpest full-res first (prevents 169x300 / 300x169 Wallhaven blur)
     const setImgWithFallback = (imgEl) => {
@@ -1560,6 +1606,7 @@
     setPreviewMode(initialMode);
     el.studioModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => updatePreviewModePill());
     applyDynamicAccent(item.avgColor);
   }
 
@@ -1582,16 +1629,17 @@
     state.previewMode = mode;
     el.mockupContainer.className = `mockup-container mode-${mode}${state.darkClock ? ' dark-clock' : ''}${state.showExtras ? '' : ' extras-hidden'}`;
     document.querySelectorAll('.pmode-btn').forEach((b) => b.classList.toggle('active', b.dataset.pmode === mode));
-    el.mockupInlineTools.classList.toggle('hidden', mode === 'clean');
+    el.mockupInlineTools?.classList.toggle('hidden', mode === 'clean');
+    updatePreviewModePill();
   }
 
   function applyStudioFilters() {
     const f = state.filters;
-    el.valBlur.textContent = `${f.blur}px`;
-    el.valBrightness.textContent = `${f.brightness}%`;
-    el.valContrast.textContent = `${f.contrast}%`;
-    el.valSaturation.textContent = `${f.saturation}%`;
-    el.valDim.textContent = `${f.dim}%`;
+    if (el.valBlur) el.valBlur.textContent = `${f.blur}px`;
+    if (el.valBrightness) el.valBrightness.textContent = `${f.brightness}%`;
+    if (el.valContrast) el.valContrast.textContent = `${f.contrast}%`;
+    if (el.valSaturation) el.valSaturation.textContent = `${f.saturation}%`;
+    if (el.valDim) el.valDim.textContent = `${f.dim}%`;
     if (el.valZoom) el.valZoom.textContent = `${f.zoom}%`;
     if (el.valRotate) el.valRotate.textContent = `${f.rotate}°`;
 
@@ -1616,10 +1664,11 @@
   }
 
   function updatePresetNote() {
+    if (!el.exportPresetSelect) return;
     const key = el.exportPresetSelect.value;
     const preset = EXPORT_PRESETS[key] || EXPORT_PRESETS.original;
-    el.exportPresetNote.textContent = preset.label;
-    el.cropFocusRow.classList.toggle('hidden', key === 'original');
+    if (el.exportPresetNote) el.exportPresetNote.textContent = preset.label;
+    el.cropFocusRow?.classList.toggle('hidden', key === 'original');
 
     if (el.exportScaleBadge && state.studioPhoto) {
       if (preset.w === 0) {
@@ -1699,12 +1748,13 @@
     const baseName = `${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 42) || 'uiwallpapers'}-${item.id}-${presetKey}`;
     const candidateUrls = [item.original, item.preview, item.thumb];
 
-    el.studioDownloadText.textContent = 'Downloading…';
-    if ($('studioTopDownloadText')) $('studioTopDownloadText').textContent = 'Downloading…';
+    if (el.studioDownloadText) el.studioDownloadText.textContent = 'Downloading…';
+    const topDlText = $('studioTopDownloadText') || el.studioTopDownloadText;
+    if (topDlText) topDlText.textContent = 'Downloading…';
     if (el.dlProgressWrap) {
       el.dlProgressWrap.classList.remove('hidden');
-      el.dlProgressFill.style.width = '8%';
-      el.dlProgressLabel.textContent = 'Connecting…';
+      if (el.dlProgressFill) el.dlProgressFill.style.width = '8%';
+      if (el.dlProgressLabel) el.dlProgressLabel.textContent = 'Connecting…';
     }
     toast('Starting download…', '↓');
 
@@ -1712,6 +1762,7 @@
       const { blob: sourceBlob, url: usedUrl } = await fetchImageBlob(candidateUrls, (pct) => {
         if (el.dlProgressFill) el.dlProgressFill.style.width = `${pct}%`;
         if (el.dlProgressLabel) el.dlProgressLabel.textContent = `Downloading… ${pct}%`;
+        if (topDlText) topDlText.textContent = `Downloading… ${pct}%`;
       });
 
       let finalExt = extFromBlob(sourceBlob, usedUrl);
@@ -1747,8 +1798,8 @@
     } catch {
       toast('Download failed — please check your connection and retry.', '⚠');
     } finally {
-      el.studioDownloadText.textContent = 'Download';
-      if ($('studioTopDownloadText')) $('studioTopDownloadText').textContent = 'Download';
+      if (el.studioDownloadText) el.studioDownloadText.textContent = 'Download';
+      if (topDlText) topDlText.textContent = 'Download';
       setTimeout(() => el.dlProgressWrap?.classList.add('hidden'), 900);
     }
   }
@@ -1827,9 +1878,12 @@
       el.topHeader.classList.toggle('scrolled', window.scrollY > 18);
     }, { passive: true });
 
-    // Resize masonry & pill
+    // Resize masonry & gliding pills
     window.addEventListener('resize', debounce(() => {
       updateDevicePill();
+      updateCategoryPill(false);
+      if (el.studioModal && !el.studioModal.classList.contains('hidden')) updatePreviewModePill();
+      if (el.savedDrawer && !el.savedDrawer.classList.contains('hidden')) updateDrawerPill();
       renderGallery();
     }, 150));
 
@@ -2045,6 +2099,7 @@
       tab.addEventListener('click', () => {
         state.drawerTab = tab.dataset.dtab;
         document.querySelectorAll('.drawer-tab').forEach((t) => t.classList.toggle('active', t === tab));
+        updateDrawerPill();
         renderDrawer();
       });
     });
@@ -2073,8 +2128,9 @@
       setPreviewMode(state.previewMode);
     });
 
-    // Filter sliders
+    // Filter sliders (if sidebar controls exist)
     const wireSlider = (input, key) => {
+      if (!input) return;
       input.addEventListener('input', () => {
         state.filters[key] = Number(input.value);
         applyStudioFilters();
@@ -2085,13 +2141,13 @@
     wireSlider(el.sliderContrast, 'contrast');
     wireSlider(el.sliderSaturation, 'saturation');
     wireSlider(el.sliderDim, 'dim');
-    el.resetFiltersBtn.addEventListener('click', () => {
+    el.resetFiltersBtn?.addEventListener('click', () => {
       state.filters = { ...DEFAULT_FILTERS };
-      el.sliderBlur.value = 0;
-      el.sliderBrightness.value = 100;
-      el.sliderContrast.value = 100;
-      el.sliderSaturation.value = 100;
-      el.sliderDim.value = 0;
+      if (el.sliderBlur) el.sliderBlur.value = 0;
+      if (el.sliderBrightness) el.sliderBrightness.value = 100;
+      if (el.sliderContrast) el.sliderContrast.value = 100;
+      if (el.sliderSaturation) el.sliderSaturation.value = 100;
+      if (el.sliderDim) el.sliderDim.value = 0;
       if (el.sliderZoom) el.sliderZoom.value = 100;
       state.beforeAfter = false;
       el.beforeAfterBtn?.classList.remove('active');
@@ -2100,35 +2156,35 @@
       applyStudioFilters();
     });
 
-    // Export controls
-    el.exportPresetSelect.addEventListener('change', updatePresetNote);
+    // Export controls (top download always active; sidebar controls safely guarded)
+    el.exportPresetSelect?.addEventListener('change', updatePresetNote);
     document.querySelectorAll('.focus-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.cropFocus = btn.dataset.focus;
         document.querySelectorAll('.focus-pill').forEach((b) => b.classList.toggle('active', b === btn));
       });
     });
-    el.studioDownloadBtn.addEventListener('click', () => {
+    el.studioDownloadBtn?.addEventListener('click', () => {
       if (state.studioPhoto) {
-        triggerDownload(state.studioPhoto, el.exportPresetSelect.value, state.filters, state.cropFocus);
+        triggerDownload(state.studioPhoto, el.exportPresetSelect?.value || 'original', state.filters, state.cropFocus);
       }
     });
     $('studioTopDownloadBtn')?.addEventListener('click', () => {
       if (state.studioPhoto) {
-        triggerDownload(state.studioPhoto, el.exportPresetSelect.value, state.filters, state.cropFocus);
+        triggerDownload(state.studioPhoto, el.exportPresetSelect?.value || 'original', state.filters, state.cropFocus);
       }
     });
-    el.studioColorBtn.addEventListener('click', () => {
+    el.studioColorBtn?.addEventListener('click', () => {
       if (!state.studioPhoto) return;
       navigator.clipboard?.writeText(state.studioPhoto.avgColor.toUpperCase());
       toast(`Copied ${state.studioPhoto.avgColor.toUpperCase()}`, '●');
     });
-    el.studioCopyUrlBtn.addEventListener('click', () => {
+    el.studioCopyUrlBtn?.addEventListener('click', () => {
       if (!state.studioPhoto) return;
       navigator.clipboard?.writeText(state.studioPhoto.original);
       toast('Copied high-res image URL', '⌘');
     });
-    el.studioSimilarColorBtn.addEventListener('click', () => {
+    el.studioSimilarColorBtn?.addEventListener('click', () => {
       if (!state.studioPhoto) return;
       const bucket = state.studioPhoto.colorBucket || nearestPexelsColor(state.studioPhoto.avgColor);
       closeStudio();
@@ -2136,16 +2192,17 @@
       document.getElementById('controlsBar').scrollIntoView({ behavior: 'smooth' });
     });
 
-    // Collection picker
-    el.studioSaveToColBtn.addEventListener('click', () => {
+    // Collection picker (if sidebar controls exist)
+    el.studioSaveToColBtn?.addEventListener('click', () => {
+      if (!el.collectionPicker) return;
       const open = el.collectionPicker.classList.contains('hidden');
       el.collectionPicker.classList.toggle('hidden', !open);
       if (open) renderCollectionPicker();
     });
-    el.cpCloseBtn.addEventListener('click', () => el.collectionPicker.classList.add('hidden'));
-    el.cpNewForm.addEventListener('submit', (e) => {
+    el.cpCloseBtn?.addEventListener('click', () => el.collectionPicker?.classList.add('hidden'));
+    el.cpNewForm?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = el.cpNewInput.value.trim();
+      const name = el.cpNewInput?.value.trim();
       if (!name) return;
       const newCol = { id: `col_${Date.now()}`, name, items: state.studioPhoto ? [state.studioPhoto] : [] };
       state.collections.push(newCol);
@@ -2382,7 +2439,10 @@
     bindProfileModal();
     syncHeaderAuth();
     window.addEventListener('focus', syncHeaderAuth);
-    requestAnimationFrame(() => updateDevicePill());
+    requestAnimationFrame(() => {
+      updateDevicePill();
+      updateCategoryPill(false);
+    });
 
     if (isCloudReady()) {
       let booted = false;
