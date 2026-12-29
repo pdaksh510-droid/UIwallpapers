@@ -3493,3 +3493,273 @@ kbd {
     height: 23px;
   }
 }
+
+/* ==========================================================
+   Responsive Frame Fix + Seamless Colorful Blurry Gradient Bar
+   Matches main body ambient mood across Desktop, Tablet & Mobile
+   ========================================================== */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Soft matching ambient aurora wash along the top of the main body */
+[data-theme="dark"] body {
+  background:
+    radial-gradient(60% 380px at 14% 0%, rgba(236, 72, 153, 0.2), transparent 70%),
+    radial-gradient(58% 420px at 52% 0%, rgba(124, 58, 237, 0.22), transparent 72%),
+    radial-gradient(56% 380px at 88% 0%, rgba(6, 182, 212, 0.2), transparent 70%),
+    #09090b;
+}
+
+[data-theme="light"] body {
+  background:
+    radial-gradient(60% 340px at 14% 0%, rgba(244, 114, 182, 0.22), transparent 70%),
+    radial-gradient(58% 360px at 52% 0%, rgba(167, 139, 250, 0.22), transparent 72%),
+    radial-gradient(56% 340px at 88% 0%, rgba(56, 189, 248, 0.2), transparent 70%),
+    #fafafa;
+}
+
+/* Strictly bounded header matching main body width on every device */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  width: 100%;
+  max-width: 100%;
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  isolation: isolate;
+}
+
+[data-theme="light"] .top-header {
+  border-bottom-color: rgba(15, 16, 20, 0.08);
+}
+
+/* Colorful blurred gradient layer matching body aurora */
+.header-photo-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(circle at 10% 30%, rgba(244, 63, 94, 0.72), transparent 48%),
+    radial-gradient(circle at 38% 85%, rgba(168, 85, 247, 0.72), transparent 52%),
+    radial-gradient(circle at 68% 20%, rgba(59, 130, 246, 0.72), transparent 50%),
+    radial-gradient(circle at 92% 75%, rgba(20, 184, 166, 0.68), transparent 48%),
+    linear-gradient(120deg, #1b1026 0%, #171636 45%, #0c2231 100%);
+  background-size: 140% 140%;
+  filter: blur(18px) saturate(1.25);
+  transform: none;
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  animation: auroraBarShift 14s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .header-photo-bg {
+  background-image:
+    radial-gradient(circle at 10% 30%, rgba(244, 114, 182, 0.68), transparent 48%),
+    radial-gradient(circle at 38% 85%, rgba(167, 139, 250, 0.68), transparent 52%),
+    radial-gradient(circle at 68% 20%, rgba(96, 165, 250, 0.65), transparent 50%),
+    radial-gradient(circle at 92% 75%, rgba(45, 212, 191, 0.62), transparent 48%),
+    linear-gradient(120deg, #fde8f2 0%, #ece7ff 48%, #dff6fb 100%);
+  opacity: 0.94;
+}
+
+@keyframes auroraBarShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* Soft translucent scrim blending bottom edge seamlessly into body */
+.header-photo-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 11, 0.24) 0%,
+    rgba(9, 9, 11, 0.42) 65%,
+    rgba(9, 9, 11, 0.62) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-theme="light"] .header-photo-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.45) 75%,
+    rgba(250, 250, 250, 0.72) 100%
+  );
+}
+
+/* Crisp readable foreground controls in both themes */
+.top-header .header-inner {
+  width: 100%;
+  max-width: var(--max-w);
+  height: 60px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.top-header .brand {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.top-header .search-wrap {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 440px;
+}
+
+.top-header .device-switcher {
+  flex-shrink: 0;
+}
+
+.top-header .header-actions {
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+[data-theme="light"] .top-header .brand-mark-crest,
+[data-theme="light"] .top-header .brand-wordmark-split .bw-bold {
+  color: #0f1014;
+  filter: none;
+}
+
+[data-theme="light"] .top-header .brand-wordmark-split .bw-light {
+  color: #5b3a8c;
+}
+
+[data-theme="light"] .top-header .search-wrap {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(15, 16, 20, 0.14);
+  color: #0f1014;
+}
+
+[data-theme="light"] .top-header .search-input,
+[data-theme="light"] .top-header .search-icon,
+[data-theme="light"] .top-header .search-kbd {
+  color: #0f1014;
+}
+
+[data-theme="light"] .top-header .search-input::placeholder {
+  color: rgba(15, 16, 20, 0.55);
+}
+
+[data-theme="light"] .top-header .device-switcher {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(15, 16, 20, 0.12);
+}
+
+[data-theme="light"] .top-header .device-btn {
+  color: rgba(15, 16, 20, 0.72);
+}
+
+[data-theme="light"] .top-header .device-btn.active {
+  color: #ffffff;
+}
+
+[data-theme="light"] .top-header .device-pill-bg {
+  background: #0f1014;
+}
+
+[data-theme="light"] .top-header .icon-pill-btn {
+  background: rgba(255, 255, 255, 0.68);
+  border-color: rgba(15, 16, 20, 0.14);
+  color: #0f1014;
+}
+
+/* Keep main body sections safely inside viewport width */
+.page-main,
+.hero-section,
+.controls-bar,
+.gallery-section,
+.masonry-grid {
+  width: 100%;
+  max-width: var(--max-w);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Tablet breakpoint: switch cleanly to mobile bottom nav before navbar crowds */
+@media (max-width: 900px) {
+  .top-header .device-switcher {
+    display: none;
+  }
+  .mobile-bottom-nav {
+    display: flex;
+    background: linear-gradient(90deg, rgba(244, 63, 94, 0.18), rgba(139, 92, 246, 0.2), rgba(6, 182, 212, 0.18)), var(--header-bg);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .top-header .header-inner {
+    padding: 0 14px;
+    gap: 10px;
+  }
+  .top-header .search-wrap {
+    max-width: none;
+  }
+  .page-main {
+    padding-bottom: 84px;
+  }
+}
+
+/* Small phones: compact logo wordmark + crisp search so zero horizontal overflow */
+@media (max-width: 600px) {
+  .top-header .header-inner {
+    height: 54px;
+    padding: 0 10px;
+    gap: 7px;
+  }
+  .top-header .brand-wordmark-split {
+    display: none;
+  }
+  .top-header .brand-mark-crest svg {
+    width: 28px;
+    height: 24px;
+  }
+  .top-header .search-wrap {
+    height: 36px;
+    padding: 0 6px 0 10px;
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  .top-header .search-input {
+    font-size: 0.84rem;
+    padding: 0 6px;
+    min-width: 0;
+  }
+  .top-header .search-kbd {
+    display: none;
+  }
+  .top-header .icon-pill-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .top-header .account-avatar-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .top-header .auth-signin-btn {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-photo-bg { animation: none; }
+}

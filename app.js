@@ -709,16 +709,44 @@
   const CURATED_FIRST_CATEGORIES = new Set(['marvel', 'anime', 'cartoon', 'comics', 'gaming', 'god']);
   const CURATED_KEYWORDS = [
     'marvel', 'avengers', 'spider', 'iron man', 'ironman', 'thor', 'hulk',
-    'captain america', 'deadpool', 'venom', 'wolverine', 'black panther',
+    'captain america', 'caption amirica', 'captain', 'doctor strange', 'dr strange',
+    'deadpool', 'venom', 'wolverine', 'black panther', 'scarlet witch', 'wanda',
+    'loki', 'thanos', 'moon knight', 'daredevil', 'guardians', 'groot', 'black widow',
+    'hawkeye', 'ant-man', 'x-men',
     'anime', 'naruto', 'goku', 'dragon ball', 'one piece', 'luffy', 'zoro',
-    'demon slayer', 'jujutsu', 'gojo', 'attack on titan', 'ghibli', 'manga',
-    'cartoon', 'animated', 'spongebob', 'simpsons', 'rick', 'adventure time',
-    'gravity falls', 'pokemon', 'batman', 'joker', 'superman', 'dc', 'comic',
-    'superhero', 'gaming', 'valorant', 'zelda', 'elden ring', 'gta', 'halo',
+    'demon slayer', 'jujutsu', 'gojo', 'attack on titan', 'solo leveling', 'ghibli', 'manga',
+    'cartoon', 'animated', 'doraemon', 'doremon', 'nobita', 'shinchan', 'shin-chan', 'crayon',
+    'ben 10', 'ben10', 'omnitrix', 'tom and jerry', 'kung fu panda', 'dragon',
+    'spongebob', 'simpsons', 'rick', 'adventure time', 'gravity falls', 'pokemon', 'pikachu',
+    'batman', 'joker', 'superman', 'flash', 'dc', 'comic', 'superhero',
+    'gaming', 'valorant', 'zelda', 'elden ring', 'god of war', 'cyberpunk', 'gta', 'halo',
     'god', 'shiva', 'mahadev', 'krishna', 'ganesha', 'ganesh', 'hanuman',
     'ram', 'rama', 'durga', 'kali', 'lakshmi', 'vishnu', 'hindu', 'buddha',
-    'divine', 'spiritual', 'zeus', 'mythology',
+    'divine', 'spiritual', 'zeus', 'mythology', 'porsche', 'lamborghini',
   ];
+
+  const SEARCH_ALIASES = {
+    doremon: 'doraemon',
+    doraeman: 'doraemon',
+    sinchan: 'shinchan',
+    'shin chan': 'shinchan',
+    'ben 10': 'ben10',
+    'iron man': 'ironman',
+    'caption amirica': 'captain america',
+    'captain amirica': 'captain america',
+    'caption america': 'captain america',
+    'dr strange': 'doctor strange',
+    'spider man': 'spiderman',
+    'spidey': 'spiderman',
+  };
+
+  function normalizeSearchQuery(raw) {
+    let q = String(raw || '').trim().toLowerCase();
+    for (const [alias, canonical] of Object.entries(SEARCH_ALIASES)) {
+      if (q.includes(alias)) q = q.replaceAll(alias, canonical);
+    }
+    return q;
+  }
 
   function shouldPreferCurated() {
     if (CURATED_FIRST_CATEGORIES.has(state.category)) return true;
@@ -931,7 +959,8 @@
     }
 
     if (state.query.trim()) {
-      const qTokens = state.query.trim().toLowerCase().split(/\s+/);
+      const normalized = normalizeSearchQuery(state.query);
+      const qTokens = normalized.split(/\s+/).filter(Boolean);
       list = list.filter((w) => {
         const hay = `${w.title} ${w.category} ${w.photographer} ${(w.tags || []).join(' ')} ${w.orientation}`.toLowerCase();
         return qTokens.every((tok) => hay.includes(tok));
